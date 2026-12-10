@@ -1,0 +1,20 @@
+---
+layout: base.njk
+title: Research
+description: Axioryx research notes on proactive cyber defence, defensive evaluation and detection engineering.
+---
+<div class="intro">
+  <p class="label">Axioryx journal</p>
+  <h1>Research</h1>
+  <p>Notes on proactive cyber defence: what we tested, how to reproduce it, and what the evidence does not yet support.</p>
+</div>
+
+<ul class="post-list" aria-label="Research articles">
+  {% for post in collections.research | reverse %}
+  <li>
+    <p class="status"><time datetime="{{ post.date | isoDate }}">{{ post.date | displayDate }}</time>{% if post.data.kind %} · {{ post.data.kind }}{% endif %}</p>
+    <h2><a href="{{ post.url | url }}">{{ post.data.title }}</a></h2>
+    <p>{{ post.data.description }}</p>
+  </li>
+  {% endfor %}
+</ul>

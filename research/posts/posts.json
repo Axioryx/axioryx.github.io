@@ -1,0 +1,5 @@
+{
+  "layout": "post.njk",
+  "tags": ["research"],
+  "permalink": "/research/{{ page.fileSlug }}/index.html"
+}

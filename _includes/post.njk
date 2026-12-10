@@ -1,0 +1,11 @@
+---
+layout: base.njk
+---
+<article class="intro prose">
+  <header>
+    <p class="label"><a href="{{ '/research/' | url }}">Research</a>{% if kind %} · {{ kind }}{% endif %}</p>
+    <h1>{{ title }}</h1>
+    <p class="status"><time datetime="{{ page.date | isoDate }}">{{ page.date | displayDate }}</time></p>
+  </header>
+  {{ content | safe }}
+</article>
