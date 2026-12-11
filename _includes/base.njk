@@ -16,8 +16,9 @@
   <header class="masthead">
     <a class="brand" href="{{ '/' | url }}"><img src="{{ '/mark.svg' | url }}" alt="" width="36" height="36">Axioryx</a>
     <nav aria-label="Main">
+      <a href="{{ '/veyra/' | url }}"{% if page.url == '/veyra/' %} aria-current="page"{% endif %}>Veyra</a>
       <a href="{{ '/research/' | url }}"{% if page.url == '/research/' %} aria-current="page"{% endif %}>Research</a>
-      <a href="{{ '/projects/' | url }}"{% if page.url == '/projects/' %} aria-current="page"{% elif page.url == '/veyra/' %} aria-current="location"{% endif %}>Projects</a>
+      <a href="{{ '/projects/' | url }}"{% if page.url == '/projects/' %} aria-current="page"{% endif %}>Projects</a>
       <a href="https://github.com/Axioryx">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>

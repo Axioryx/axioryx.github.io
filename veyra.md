@@ -39,10 +39,12 @@ The goal is technically useful, private analysis on commodity hardware without m
 
 **Research question:** Can a specialised, locally deployable model explain unfamiliar program behaviour from incomplete evidence more accurately than larger general-purpose models?
 
-The proposed **Veyra-Bench** will hold out entire program families, compare equivalent compiler builds and misleading lookalikes, and test what happens when decisive evidence is removed. It will measure behavioural accuracy, semantic consistency, claim-level evidence support, appropriate abstention, latency and memory use. The [benchmark protocol](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md) describes the planned 200-task test set, model targets and development roadmap.
+The [Veyra-Bench pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#run-the-pilot) is available now. It uses eight controlled exercises to test behaviour claims, evidence citations, and when a model should abstain. The pilot validates the scoring workflow; it is not a blind evaluation.
+
+The larger, independently reviewed 200-task benchmark is still planned. It will hold out entire program families and compare equivalent builds, benign lookalikes and cases with missing evidence.
 
 ## Development status
 
-**Research and development.** The public [Veyra Workbench](https://github.com/Axioryx/veyra) supports local static metadata extraction and reviewed evidence workflows. It is not a trained model or a program-understanding benchmark. Specialised weights and performance results have not been released.
+**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench and the benchmark pilot. It does not contain a trained Veyra model. Specialised weights and model-performance results have not been released.
 
 Veyra-Temporal remains a separate, secondary experiment on defensive early warning.
