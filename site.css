@@ -64,16 +64,9 @@ h1 {
 h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.15rem); letter-spacing: -0.035em; }
 p { margin: 0 0 1rem; }
 main p:last-child { margin-bottom: 0; }
-section { margin-top: 2.5rem; }
 .prose h2[id] { scroll-margin-top: 1.25rem; }
-.section-heading {
-  border-top: 1px solid var(--rule);
-  padding-top: 1.125rem;
-  margin-bottom: 0.85rem;
-}
-
-.section-heading a, .post-list h2 a { color: var(--ink); text-decoration-color: var(--rule); }
-.section-heading a:hover, .post-list h2 a:hover { text-decoration-color: var(--accent); }
+.post-list h2 a { color: var(--ink); text-decoration-color: var(--rule); }
+.post-list h2 a:hover { text-decoration-color: var(--accent); }
 footer { border-top: 1px solid var(--rule); margin-top: 2.75rem; padding-top: 1rem; }
 footer p { margin: 0; }
 

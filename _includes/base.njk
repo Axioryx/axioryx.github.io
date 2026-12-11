@@ -27,8 +27,10 @@
     {{ content | safe }}
   </main>
 
+  {% if page.url != '/' %}
   <footer>
     <p class="status">Axioryx · Independent Research</p>
   </footer>
+  {% endif %}
 </body>
 </html>
