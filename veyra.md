@@ -31,7 +31,7 @@ Start with Windows x86/x64 binaries. Give the model assembly, pseudocode, static
 
 The next step is to make those claims testable. For example, an imported file-writing API does not prove that a program writes a file. Veyra should predict which input leads to a write, record that prediction before seeing the run, and revise it if the observation disagrees. An independent verifier checks the observed outcome; the model does not execute the program.
 
-That is a different objective from making pseudocode readable, identifying a known signature, or labelling a sample malicious. Training will start with reviewed examples and known reference behaviour. Preference optimisation and reinforcement learning are later experiments, conditional on having a reliable way to check correctness.
+That is a different objective from making pseudocode readable, identifying a known signature, or labelling a sample malicious. The initial supervised experiments use benign programs with known reference behaviour. Preference optimisation and reinforcement learning are later experiments, conditional on having a reliable way to check correctness.
 
 ## Local and open
 
@@ -43,10 +43,14 @@ The goal is technically useful, private analysis on commodity hardware without m
 
 The [behaviour prediction pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BEHAVIOUR.md) compiles and runs bundled benign Windows programs. It withholds the result for a new input until predictions are recorded, then scores both the original predictions and trace-cited revisions. These controlled exercises validate the workflow, not a trained model. The [earlier claim-scoring pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#run-the-pilot) remains available.
 
-The larger, independently reviewed 200-task benchmark is still planned. It will hold out entire program families and compare equivalent builds, benign lookalikes and cases with missing evidence. Real malware research would use separately reviewed, pre-recorded evidence.
+The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md) measures whether the model can compute the decisive comparison operand, predict branch direction and cite the instructions before seeing a trace. Results use 12 held-out inputs from three benign program families; this is not a malware benchmark.
+
+The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 to 8/12, matching a simple larger-input rule, but fully supported predictions fell from 1/12 to 0/12. The model answered more often without demonstrating better reasoning. The second experiment adds debugger-observed intermediate values and examples that require abstention when the decisive evidence is missing.
+
+The larger, independently reviewed benchmark is still planned. It will hold out entire program families and compare equivalent builds, benign lookalikes and cases with missing evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
 ## Development status
 
-**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench and benchmark pilots. It does not contain a trained Veyra model. Specialised weights and model-performance results have not been released.
+**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench, benchmark pilots and training workflow. Experimental adapters have been trained and evaluated locally, but no model weights have been publicly released.
 
 Veyra-Temporal remains a separate, secondary experiment on defensive early warning.
