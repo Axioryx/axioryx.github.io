@@ -1,46 +1,48 @@
 ---
 layout: base.njk
 title: Veyra
-description: Veyra is Axioryx’s specialised language model in development for proactive defensive threat research, malware analysis and adversarial intelligence.
+description: Veyra is a local-first language model research project for semantic program understanding and evidence-grounded malware behaviour reconstruction.
 permalink: /veyra/index.html
 mainClass: intro prose
 ---
-<p class="label">Axioryx research · Model 001</p>
+<p class="label">Axioryx / Project 001</p>
 
 # Veyra
 
-<p class="status">Model under development · Workbench source available · No model weights released</p>
+**Beyond decompilation. Towards program understanding.**
 
-Veyra is a **specialised language model for autonomous defensive threat research, malware analysis and adversarial intelligence** under development at Axioryx.
+Veyra is a specialised language model under development for semantic program analysis and evidence-grounded malware behaviour reconstruction. The project targets open weights and local inference.
 
-The goal is to help drive an investigation, not just summarise a submitted artefact. Veyra is being designed to spot emerging patterns in passive intelligence and authorised telemetry, follow evidence across related observations, triage suspicious files supplied for analysis, and reconstruct documented infection chains. Its answers should distinguish observation from inference and say what evidence would change the conclusion.
+<p class="status">Malware comprehension · Local-first · Verification-driven · Under development</p>
 
 <nav class="project-links" aria-label="Veyra project">
-  <a href="https://github.com/Axioryx/veyra">Workbench code ↗</a>
-  <a href="#scope">Research scope</a>
-  <a href="#workbench">Workbench</a>
+  <a href="#approach">Approach</a>
   <a href="#evaluation">Evaluation</a>
+  <a href="https://github.com/Axioryx/veyra">Workbench code ↗</a>
 </nav>
 
-<h2 id="scope">Research scope</h2>
+## The problem
 
-- **Proactive threat research.** Identify suspicious changes and relationships across passive intelligence, historical infrastructure observations and authorised telemetry. Use archived open-directory observations as one source of evidence, not as proof of compromise.
-- **Malware triage and analysis.** Prioritise authorised samples, interpret static findings, distinguish imported functionality from observed behaviour, and connect artefacts to documented infection chains.
-- **Reverse engineering.** Test whether a specialised model can read assembly and decompiler output, explain what a binary does and avoid inventing behaviour not supported by the artefact.
-- **Detection engineering.** Turn corroborated findings into candidate detections and measure how those candidates perform on positive and benign examples before deployment.
+Decompilers recover code representations, static analysis identifies possible capabilities, and sandboxes record what happened in a particular run. None alone establishes what a program does across inputs and execution paths. Optimisation, obfuscation and missing or contradictory evidence make that distinction harder.
 
-Investigative autonomy means forming hypotheses, choosing among permitted evidence sources and checking alternative explanations. It does not grant permission to act on third-party systems. The research goal is technically direct answers for legitimate analysis, with clear limits when evidence is missing. The current workbench does not probe systems, retrieve samples or execute untrusted files.
+<h2 id="approach">Our approach</h2>
 
-<h2 id="workbench">What is available now</h2>
+Start with Windows x86/x64 binaries. Give the model assembly, pseudocode, static findings and recorded execution evidence when available. Preserve the relationships between functions and the provenance of each observation. Ask the model to explain how logic and data flow across functions, cite evidence for each behaviour claim, and state what remains unknown.
 
-The [Veyra Workbench](https://github.com/Axioryx/veyra) is a local Python research tool, not a trained Veyra checkpoint. It can import supplied intelligence archives, freeze a reviewable evidence set, inspect a local file without executing it, and export sanitised examples after analyst review. It can request a cited draft from a compatible local model, or replay an archive offline without one.
+That is a different objective from making pseudocode readable, identifying a known signature, or labelling a sample malicious. Training will start with reviewed examples and known reference behaviour. Preference optimisation and reinforcement learning are later experiments, conditional on having a reliable way to check correctness.
 
-<h2 id="evaluation">How we’ll measure it</h2>
+## Local and open
 
-Compare the untuned model and specialised variants on the same tasks and evidence. For malware triage, score correct behaviour claims and false positives. For binary analysis, test whether explanations or recovered code match the artefact rather than merely looking plausible. For investigative reasoning, check citations, independently corroborated conclusions and abstention under missing evidence.
+The goal is technically useful, private analysis on commodity hardware without mandatory cloud services. Tool access and execution permissions stay separate from the model. The project will measure incorrect refusals on legitimate analysis tasks, rather than treating unrestricted responses as a measure of competence.
 
-The first training priority is reviewed threat-intelligence and malware-analysis examples, with held-out cases and explicit licensing. Start with supervised fine-tuning against an open-weight baseline; test verification-driven training only once the evaluation can reliably distinguish correct from unsupported findings.
+<h2 id="evaluation">Evaluation</h2>
 
-**Veyra-Temporal** remains a secondary experiment on early warning. Its current baseline runs on synthetic fixtures and does not measure field performance. The [research journal](../research/) contains reproducible examples of the evaluation problems it addresses.
+**Research question:** Can a specialised, locally deployable model explain unfamiliar program behaviour from incomplete evidence more accurately than larger general-purpose models?
 
-No trained Veyra weights or model-performance results have been released.
+The proposed **Veyra-Bench** will hold out entire program families, compare equivalent compiler builds and misleading lookalikes, and test what happens when decisive evidence is removed. It will measure behavioural accuracy, semantic consistency, claim-level evidence support, appropriate abstention, latency and memory use. The [benchmark protocol](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md) describes the planned 200-task test set, model targets and development roadmap.
+
+## Development status
+
+**Research and development.** The public [Veyra Workbench](https://github.com/Axioryx/veyra) supports local static metadata extraction and reviewed evidence workflows. It is not a trained model or a program-understanding benchmark. Specialised weights and performance results have not been released.
+
+Veyra-Temporal remains a separate, secondary experiment on defensive early warning.
