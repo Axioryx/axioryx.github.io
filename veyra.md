@@ -45,7 +45,9 @@ The [behaviour prediction pilot](https://github.com/Axioryx/veyra/blob/main/eval
 
 The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md) measures whether the model can compute the decisive comparison operand, predict branch direction and cite the instructions before seeing a trace. Results use 12 held-out inputs from three benign program families; this is not a malware benchmark.
 
-The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 to 8/12, matching a simple larger-input rule, but fully supported predictions fell from 1/12 to 0/12. The model answered more often without demonstrating better reasoning. The second experiment adds debugger-observed intermediate values and examples that require abstention when the decisive evidence is missing.
+The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 to 8/12, matching a simple larger-input rule, but fully supported predictions fell from 1/12 to 0/12. The model answered more often without demonstrating better reasoning.
+
+The second adapter trained on debugger-observed intermediate values and examples that require abstention when the helper code is missing. On the unchanged holdout, it got 6/12 file outcomes and 6/12 jump directions right, but computed 0/12 comparison operands correctly. Neither adapter produced a fully supported prediction. The next benchmark should test value tracking and justified abstention separately.
 
 The larger, independently reviewed benchmark is still planned. It will hold out entire program families and compare equivalent builds, benign lookalikes and cases with missing evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
