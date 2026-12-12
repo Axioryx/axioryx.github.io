@@ -6,22 +6,20 @@
   <meta name="description" content="{{ description | escape }}">
   <meta name="theme-color" content="#faf9fc">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Axioryx Labs">
-  <meta property="og:title" content="{{ title | escape }} — Axioryx Labs">
+  <meta property="og:title" content="{{ title | escape }} — Axioryx">
   <meta property="og:description" content="{{ description | escape }}">
   <link rel="icon" href="{{ '/mark.svg' | url }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/site.css' | url }}">
-  <title>{{ title | escape }} — Axioryx Labs</title>
+  <title>{{ title | escape }} — Axioryx</title>
 </head>
 <body>
   <header class="masthead">
-    <a class="brand" href="{{ '/' | url }}"><img src="{{ '/mark.svg' | url }}" alt="" width="36" height="36">Axioryx Labs</a>
+    <a class="brand" href="{{ '/' | url }}"><img src="{{ '/mark.svg' | url }}" alt="" width="36" height="36">Axioryx</a>
     <nav aria-label="Main">
       <a href="{{ '/veyra/' | url }}"{% if page.url == '/veyra/' %} aria-current="page"{% endif %}>Veyra</a>
       <a href="{{ '/research/' | url }}"{% if page.url == '/research/' %} aria-current="page"{% endif %}>Research</a>
       <a href="{{ '/projects/' | url }}"{% if page.url == '/projects/' %} aria-current="page"{% endif %}>Projects</a>
-      <a href="https://github.com/AxioryxLabs">GitHub <span aria-hidden="true">↗</span></a>
-      <a href="https://x.com/AxioryxLabs" rel="me" aria-label="Axioryx Labs on X">X <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/Axioryx">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -31,7 +29,7 @@
 
   {% if page.url != '/' %}
   <footer>
-    <p class="status">Axioryx Labs · Independent Research</p>
+    <p class="status">Axioryx · Independent Research</p>
   </footer>
   {% endif %}
 </body>
