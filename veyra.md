@@ -5,7 +5,7 @@ description: Veyra is a local-first language model research project for semantic
 permalink: /veyra/index.html
 mainClass: intro prose
 ---
-<p class="label">Axioryx / Project 001</p>
+<p class="label">Axioryx Labs / Project 001</p>
 
 # Veyra
 
@@ -18,7 +18,7 @@ Veyra is a specialised language model under development for semantic program ana
 <nav class="project-links" aria-label="Veyra project">
   <a href="#approach">Approach</a>
   <a href="#evaluation">Evaluation</a>
-  <a href="https://github.com/Axioryx/veyra">Workbench code ↗</a>
+  <a href="https://github.com/AxioryxLabs/veyra">Workbench code ↗</a>
 </nav>
 
 ## The problem
@@ -41,9 +41,9 @@ The goal is technically useful, private analysis on commodity hardware without m
 
 **Research question:** Can a specialised, locally deployable model explain unfamiliar program behaviour from incomplete evidence more accurately than larger general-purpose models?
 
-The [behaviour prediction pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BEHAVIOUR.md) compiles and runs bundled benign Windows programs. It withholds the result for a new input until predictions are recorded, then scores both the original predictions and trace-cited revisions. These controlled exercises validate the workflow, not a trained model. The [earlier claim-scoring pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#run-the-pilot) remains available.
+The [behaviour prediction pilot](https://github.com/AxioryxLabs/veyra/blob/main/evaluation/BEHAVIOUR.md) compiles and runs bundled benign Windows programs. It withholds the result for a new input until predictions are recorded, then scores both the original predictions and trace-cited revisions. These controlled exercises validate the workflow, not a trained model. The [earlier claim-scoring pilot](https://github.com/AxioryxLabs/veyra/blob/main/evaluation/PROTOCOL.md#run-the-pilot) remains available.
 
-The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md) measures whether the model can compute the decisive comparison operand, predict branch direction and cite the instructions before seeing a trace. Results use 12 held-out inputs from three benign program families; this is not a malware benchmark.
+The [disassembly-only branch pilot](https://github.com/AxioryxLabs/veyra/blob/main/evaluation/BRANCH.md) measures whether the model can compute the decisive comparison operand, predict branch direction and cite the instructions before seeing a trace. Results use 12 held-out inputs from three benign program families; this is not a malware benchmark.
 
 The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 to 8/12, matching a simple larger-input rule, but fully supported predictions fell from 1/12 to 0/12. The model answered more often without demonstrating better reasoning.
 
@@ -53,6 +53,6 @@ The larger, independently reviewed benchmark is still planned. It will hold out 
 
 ## Development status
 
-**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench, benchmark pilots and training workflow. Experimental adapters have been trained and evaluated locally, but no model weights have been publicly released.
+**Research and development.** The public [Veyra repository](https://github.com/AxioryxLabs/veyra) contains the local workbench, benchmark pilots and training workflow. Experimental adapters have been trained and evaluated locally, but no model weights have been publicly released.
 
 Veyra-Temporal remains a separate, secondary experiment on defensive early warning.

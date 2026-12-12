@@ -1,5 +1,5 @@
 {
-  "name": "axioryx-site",
+  "name": "axioryxlabs-site",
   "private": true,
   "scripts": {
     "build": "eleventy",

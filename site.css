@@ -48,6 +48,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 }
 
 nav, .label, .status { font: 0.75rem/1.5 var(--mono); }
+.masthead nav { column-gap: clamp(0.65rem, 3vw, 1.25rem); }
 nav a[aria-current] { color: var(--ink); }
 .label { color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
 .status { color: var(--muted); }
