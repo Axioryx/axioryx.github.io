@@ -1,0 +1,30 @@
+{% macro benchmarkChart(chart) -%}
+<figure class="veyra-chart" aria-labelledby="{{ chart.id }}-title">
+  <figcaption>
+    <strong id="{{ chart.id }}-title">{{ chart.title | escape }}</strong>
+    <span>{{ chart.description | escape }}</span>
+  </figcaption>
+  <div class="veyra-chart__legend" aria-hidden="true">
+    {% for series in chart.series -%}
+    <span data-series="{{ series.style }}">{{ series.label | escape }}</span>
+    {% endfor -%}
+  </div>
+  <ul class="veyra-chart__rows" role="list">
+    {% for metric in chart.metrics -%}
+    <li class="veyra-chart__metric" style="--case-count: {{ metric.cases }}">
+      <span class="veyra-chart__label">{{ metric.label | escape }}</span>
+      <div class="veyra-chart__scores">
+        {% for score in metric.scores -%}
+        {% set series = chart.series[loop.index0] -%}
+        <div class="veyra-chart__score" data-series="{{ series.style }}">
+          <span class="veyra-chart__sr">{{ metric.label | escape }}, {{ series.label | escape }}: {{ score }} out of {{ metric.cases }}</span>
+          <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--score: {{ score }}"></span></span>
+          <span class="veyra-chart__count" aria-hidden="true">{{ score }}/{{ metric.cases }}</span>
+        </div>
+        {% endfor -%}
+      </div>
+    </li>
+    {% endfor -%}
+  </ul>
+</figure>
+{%- endmacro %}

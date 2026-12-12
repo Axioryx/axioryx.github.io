@@ -109,6 +109,9 @@ footer p { margin: 0; }
 .prose thead { border-top: 1px solid var(--rule); }
 
 .veyra-chart {
+  --bar-primary: var(--accent);
+  --bar-secondary: var(--muted);
+  --bar-track: var(--rule);
   margin: 1.5rem 0;
   padding: clamp(1rem, 3.5vw, 1.5rem);
   border: 1px solid var(--rule);
@@ -130,32 +133,39 @@ footer p { margin: 0; }
 
 .veyra-chart__legend span::before {
   display: inline-block;
-  width: 0.95em;
+  width: 1.3em;
   height: 0.55em;
   margin-inline-end: 0.5em;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: 1em;
   content: "";
 }
 
-.veyra-chart__legend span:last-child::before,
-.veyra-chart__score--cited .veyra-chart__fill {
-  background: repeating-linear-gradient(135deg, var(--muted) 0 3px, var(--rule) 3px 5px);
+.veyra-chart [data-series="striped"] {
+  --bar-fill: repeating-linear-gradient(135deg, var(--bar-secondary) 0 3px, var(--bar-track) 3px 5px);
 }
+
+.veyra-chart [data-series="segmented"] {
+  --bar-fill: repeating-linear-gradient(90deg, var(--bar-primary) 0 5px, var(--bar-track) 5px 7px);
+}
+
+.veyra-chart__legend span::before,
+.veyra-chart__fill { background: var(--bar-fill, var(--bar-primary)); }
 
 .prose .veyra-chart__rows { list-style: none; margin: 0; padding: 0; }
 
-.veyra-chart__rows li {
+.veyra-chart__metric {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
-  gap: 0.2rem 1rem;
+  align-items: center;
+  gap: 0.4rem 1rem;
   padding-block: 0.65rem;
   border-top: 1px solid var(--rule);
 }
 
-.prose .veyra-chart__rows li + li { margin-top: 0; }
-.veyra-chart__rows li:last-child { padding-bottom: 0; }
-.veyra-chart__approach { grid-row: span 2; align-self: center; font-weight: 550; }
+.prose .veyra-chart__metric + .veyra-chart__metric { margin-top: 0; }
+.veyra-chart__metric:last-child { padding-bottom: 0; }
+.veyra-chart__label { font-weight: 550; }
+.veyra-chart__scores { display: grid; gap: 0.2rem; }
 
 .veyra-chart__score {
   display: grid;
@@ -165,14 +175,13 @@ footer p { margin: 0; }
   font: 0.75rem/1.5 var(--mono);
 }
 
-.veyra-chart__score > span:last-child { text-align: end; }
+.veyra-chart__count { text-align: end; }
 
 .veyra-chart__track {
-  width: 100%;
   height: 0.44rem;
   overflow: hidden;
   border-radius: 1em;
-  background: var(--rule);
+  background: var(--bar-track);
 }
 
 .veyra-chart__fill {
@@ -180,7 +189,6 @@ footer p { margin: 0; }
   width: calc(var(--score) * 100% / var(--case-count));
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
 }
 
 .veyra-chart__sr {
@@ -193,13 +201,26 @@ footer p { margin: 0; }
 }
 
 @media (max-width: 32rem) {
-  .veyra-chart__rows li { grid-template-columns: minmax(0, 1fr); }
-  .veyra-chart__approach { grid-row: auto; margin-bottom: 0.2rem; }
+  .veyra-chart__metric { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (forced-colors: active) {
+  .veyra-chart {
+    --bar-primary: CanvasText;
+    --bar-secondary: CanvasText;
+    --bar-track: Canvas;
+  }
+
+  .veyra-chart__legend span::before,
+  .veyra-chart__track { forced-color-adjust: none; }
+  .veyra-chart__track { outline: 1px solid CanvasText; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .veyra-chart[data-revealed] .veyra-chart__fill {
-    transform-origin: left;
+  .veyra-chart[data-reveal] .veyra-chart__fill { transform-origin: left; }
+  .veyra-chart[data-reveal="pending"] .veyra-chart__fill { transform: scaleX(0); }
+
+  .veyra-chart[data-reveal="visible"] .veyra-chart__fill {
     animation: veyra-chart-draw 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
   }
 

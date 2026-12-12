@@ -4,18 +4,65 @@ title: Veyra
 description: Veyra is a local-first language model research project for semantic program understanding and evidence-grounded malware behaviour reconstruction.
 permalink: /veyra/index.html
 mainClass: intro prose
-benchmarkCases: 24
-benchmarkScores:
-  - label: Offline verifier
-    findings: 24
-    cited: 24
-  - label: Qwen · disassembly only
-    findings: 3
-    cited: 0
-  - label: Qwen · with evidence cards
-    findings: 22
-    cited: 9
+templateEngineOverride: njk,md
+benchmarks:
+  signFlag:
+    id: sign-flag-benchmark
+    title: "Second native holdout: sign-flag coverage"
+    description: Matched evidence-card reviews with the same Qwen3.5-4B on Radeon Vulkan.
+    series:
+      - label: Before sign-flag support
+        style: striped
+      - label: After sign-flag support
+        style: solid
+    metrics:
+      - label: Correct findings
+        cases: 24
+        scores: [21, 24]
+      - label: Findings with exact citations
+        cases: 24
+        scores: [20, 24]
+      - label: Exactly cited blockers
+        cases: 7
+        scores: [6, 7]
+  snapshot:
+    id: six-family-benchmark
+    title: Original six-family disassembly snapshot
+    description: Both Qwen reviews used the same untuned Qwen3.5-4B locally.
+    series:
+      - label: Offline verifier
+        style: solid
+      - label: Qwen · disassembly only
+        style: striped
+      - label: Qwen · evidence cards
+        style: segmented
+    metrics:
+      - label: Correct findings
+        cases: 24
+        scores: [24, 3, 22]
+      - label: Findings with exact citations
+        cases: 24
+        scores: [24, 0, 9]
+  adapters:
+    id: branch-adapter-benchmark
+    title: "Raw disassembly: earlier QLoRA pilots"
+    description: Qwen3.5-4B compared on identical prompts from three benign program families.
+    series:
+      - label: Untuned
+        style: striped
+      - label: Branch-only adapter
+        style: solid
+      - label: Grounded adapter
+        style: segmented
+    metrics:
+      - label: Correct file outcomes
+        cases: 12
+        scores: [1, 8, 6]
+      - label: Fully supported predictions
+        cases: 12
+        scores: [1, 0, 0]
 ---
+{% from "veyra-chart.njk" import benchmarkChart %}
 <p class="label">Axioryx / Project 001</p>
 
 # Veyra
@@ -35,37 +82,17 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-The [frozen disassembly benchmark](https://github.com/Axioryx/veyra/blob/main/README.md#frozen-disassembly-benchmark) covers six benign Windows x64 program families. Twelve native executions supplied debugger traces and independent file observations. Each case was evaluated twice: once with intact disassembly and once with a helper body withheld.
+The workbench can now follow sign-flag jumps after supported comparisons and register self-tests. We reran the second private holdout on the same cases and native reference observations to isolate the change in verifier coverage.
 
-<figure class="veyra-chart" aria-labelledby="veyra-chart-title" style="--case-count: {{ benchmarkCases }}">
-  <figcaption id="veyra-chart-title">
-    <strong>Six-family disassembly benchmark</strong>
-    <span>{{ benchmarkCases }} scored cases. Both model runs used the same untuned Qwen3.5-4B locally.</span>
-  </figcaption>
-  <div class="veyra-chart__legend" aria-hidden="true">
-    <span>Correct finding</span>
-    <span>Finding + exact citations</span>
-  </div>
-  <ul class="veyra-chart__rows" role="list">
-    {% for row in benchmarkScores %}
-    <li>
-      <span class="veyra-chart__approach">{{ row.label | escape }}</span>
-      <div class="veyra-chart__score">
-        <span class="veyra-chart__sr">Correct findings: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--score: {{ row.findings }}"></span></span>
-        <span>{{ row.findings }}/{{ benchmarkCases }}</span>
-      </div>
-      <div class="veyra-chart__score veyra-chart__score--cited">
-        <span class="veyra-chart__sr">Correct findings with exact citations: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--score: {{ row.cited }}"></span></span>
-        <span>{{ row.cited }}/{{ benchmarkCases }}</span>
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
-</figure>
+{{ benchmarkChart(benchmarks.signFlag) }}
 
-Withholding code blocked seven paths but left five still provable. The offline verifier distinguished all twelve. Evidence cards helped Qwen reach the right conclusions, but it still made definite claims on two blocked paths. The verifier remains the source of truth, and model explanations are opt-in. These are controlled benign programs, not a benchmark of general reverse-engineering or malware analysis ability.
+Total runtime was 278.47 s before and 283.24 s after. Neither run guessed on blocked paths. The verifier supplied better evidence; the model was not retrained.
+
+The [original frozen disassembly benchmark](https://github.com/Axioryx/veyra/blob/main/README.md#frozen-disassembly-benchmark) covered six benign Windows x64 families. Debugger traces and independent file observations supplied the reference. Each input was scored with intact disassembly and again with a helper body withheld.
+
+{{ benchmarkChart(benchmarks.snapshot) }}
+
+Evidence cards helped Qwen reach the right conclusions, but it still made definite claims on two blocked paths. Checked model explanations remain opt-in and never override deterministic findings.
 
 <script defer src="{{ '/veyra-progress.js' | url }}"></script>
 
@@ -91,13 +118,15 @@ The goal is technically useful, private analysis on commodity hardware without m
 
 The [behaviour prediction pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BEHAVIOUR.md) compiles and runs bundled benign Windows programs. It withholds the result for a new input until predictions are recorded, then scores both the original predictions and trace-cited revisions. These controlled exercises validate the workflow, not a trained model. The [earlier claim-scoring pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#run-the-pilot) remains available.
 
-The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md) measures whether the model can compute the decisive comparison operand, predict branch direction and cite the instructions before seeing a trace. Results use 12 held-out inputs from three benign program families; this is not a malware benchmark.
+The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md) asks the model to compute the decisive comparison operand, predict branch direction and cite the instructions without seeing a trace. This pilot uses a separate holdout from the verifier evaluations above.
 
-The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 to 8/12, matching a simple larger-input rule, but fully supported predictions fell from 1/12 to 0/12. The model answered more often without demonstrating better reasoning.
+{{ benchmarkChart(benchmarks.adapters) }}
 
-The second adapter trained on debugger-observed intermediate values and examples that require abstention when the helper code is missing. On the unchanged holdout, it got 6/12 file outcomes and 6/12 jump directions right, but computed 0/12 comparison operands correctly. Neither adapter produced a fully supported prediction. Subsequent paired tests exposed a shortcut: taking a jump is not the same as reaching a write. The caller-inversion test keeps the callee return fixed and flips which caller path reaches the write.
+In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-A larger, independently reviewed benchmark is still planned. The current six-family suite is frozen for regression testing and kept out of training. A broader study would add more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
+The [corpus and resumable Colab QLoRA setup](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) describe how to prepare native-verified benign training examples and train with a free GPU when available. The frozen native holdouts stay local and out of training.
+
+These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
 ## Development status
 

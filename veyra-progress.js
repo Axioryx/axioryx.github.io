@@ -1,12 +1,15 @@
-const chart = document.querySelector('.veyra-chart');
-
-if (chart && 'IntersectionObserver' in window &&
+if ('IntersectionObserver' in window &&
     window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
   const observer = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.intersectionRatio >= 0.35)) {
-      chart.dataset.revealed = '';
-      observer.disconnect();
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.dataset.reveal = 'visible';
+      observer.unobserve(target);
     }
-  }, { threshold: 0.35 });
-  observer.observe(chart);
+  }, { rootMargin: '0px 0px -16px' });
+
+  for (const chart of document.querySelectorAll('.veyra-chart')) {
+    chart.dataset.reveal = 'pending';
+    observer.observe(chart);
+  }
 }
