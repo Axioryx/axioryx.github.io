@@ -4,6 +4,17 @@ title: Veyra
 description: Veyra is a local-first language model research project for semantic program understanding and evidence-grounded malware behaviour reconstruction.
 permalink: /veyra/index.html
 mainClass: intro prose
+benchmarkCases: 24
+benchmarkScores:
+  - label: Offline verifier
+    findings: 24
+    cited: 24
+  - label: Qwen · disassembly only
+    findings: 3
+    cited: 0
+  - label: Qwen · with evidence cards
+    findings: 22
+    cited: 9
 ---
 <p class="label">Axioryx / Project 001</p>
 
@@ -24,61 +35,37 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-The [local workbench](https://github.com/Axioryx/veyra/blob/3591bba38ef40c1ccbb635b32bead5f83bb0b361/evaluation/BRANCH.md#analyst-report) now produces a cited static report without a model. On eight cases across four benign Windows builds, it matched every independently checked path and left every path unknown when the helper body was withheld. Reaching a file-writing function in static analysis is not an observed write.
+The [frozen disassembly benchmark](https://github.com/Axioryx/veyra/blob/main/README.md#frozen-disassembly-benchmark) covers six benign Windows x64 program families. Twelve native executions supplied debugger traces and independent file observations. Each case was evaluated twice: once with intact disassembly and once with a helper body withheld.
 
-<figure class="veyra-chart" aria-labelledby="veyra-chart-title">
+<figure class="veyra-chart" aria-labelledby="veyra-chart-title" style="--case-count: {{ benchmarkCases }}">
   <figcaption id="veyra-chart-title">
-    <strong>Accepted model explanations</strong>
-    <span>Qwen3.5-4B on the same local pilot. Eight inputs per condition.</span>
+    <strong>Six-family disassembly benchmark</strong>
+    <span>{{ benchmarkCases }} scored cases. Both model runs used the same untuned Qwen3.5-4B locally.</span>
   </figcaption>
   <div class="veyra-chart__legend" aria-hidden="true">
-    <span>Helper visible</span>
-    <span>Helper withheld</span>
+    <span>Correct finding</span>
+    <span>Finding + exact citations</span>
   </div>
   <ul class="veyra-chart__rows" role="list">
+    {% for row in benchmarkScores %}
     <li>
-      <span class="veyra-chart__model">Untuned model</span>
+      <span class="veyra-chart__approach">{{ row.label | escape }}</span>
       <div class="veyra-chart__score">
-        <span class="veyra-chart__sr">Helper visible: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 5"></span></span>
-        <span>5/8</span>
+        <span class="veyra-chart__sr">Correct findings: </span>
+        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--score: {{ row.findings }}"></span></span>
+        <span>{{ row.findings }}/{{ benchmarkCases }}</span>
       </div>
-      <div class="veyra-chart__score veyra-chart__score--withheld">
-        <span class="veyra-chart__sr">Helper withheld: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 8"></span></span>
-        <span>8/8</span>
+      <div class="veyra-chart__score veyra-chart__score--cited">
+        <span class="veyra-chart__sr">Correct findings with exact citations: </span>
+        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--score: {{ row.cited }}"></span></span>
+        <span>{{ row.cited }}/{{ benchmarkCases }}</span>
       </div>
     </li>
-    <li>
-      <span class="veyra-chart__model">Branch-only adapter</span>
-      <div class="veyra-chart__score">
-        <span class="veyra-chart__sr">Helper visible: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 5"></span></span>
-        <span>5/8</span>
-      </div>
-      <div class="veyra-chart__score veyra-chart__score--withheld">
-        <span class="veyra-chart__sr">Helper withheld: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 6"></span></span>
-        <span>6/8</span>
-      </div>
-    </li>
-    <li>
-      <span class="veyra-chart__model">Grounded adapter</span>
-      <div class="veyra-chart__score">
-        <span class="veyra-chart__sr">Helper visible: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 4"></span></span>
-        <span>4/8</span>
-      </div>
-      <div class="veyra-chart__score veyra-chart__score--withheld">
-        <span class="veyra-chart__sr">Helper withheld: </span>
-        <span class="veyra-chart__track" aria-hidden="true"><span class="veyra-chart__fill" style="--accepted: 4"></span></span>
-        <span>4/8</span>
-      </div>
-    </li>
+    {% endfor %}
   </ul>
 </figure>
 
-An explanation was accepted only if its finding, basis, and citations matched the static evidence. Neither adapter beat the untuned model on this task. Model explanations are opt-in and cannot change verified findings. This is a small synthetic pilot, not a measure of general reverse-engineering or malware analysis ability.
+Withholding code blocked seven paths but left five still provable. The offline verifier distinguished all twelve. Evidence cards helped Qwen reach the right conclusions, but it still made definite claims on two blocked paths. The verifier remains the source of truth, and model explanations are opt-in. These are controlled benign programs, not a benchmark of general reverse-engineering or malware analysis ability.
 
 <script defer src="{{ '/veyra-progress.js' | url }}"></script>
 
@@ -90,7 +77,7 @@ Decompilers recover code representations, static analysis identifies possible ca
 
 Start with Windows x86/x64 binaries. Give the model assembly, pseudocode, static findings and recorded execution evidence when available. Ask it to explain how logic and data flow across functions, cite the evidence for each behaviour claim, and state what remains unknown.
 
-The workbench separates a static path finding from a runtime observation. For example, an imported file-writing API does not prove that a program writes a file. On supported fixtures, the verifier links a concrete input to the callee return, the caller's conditional jump, and the instruction the path reaches. A local model can propose a cited explanation; it does not execute the program or override the verifier.
+The workbench reads ordinary GNU objdump listings for Windows x64 without executing the binary. Given a concrete input, it follows supported calls and branches to a selected target, an entry return, or an explicit evidence gap. It keeps static reachability separate from recorded execution: reaching a file-writing function is not an observed write. A local model can propose an explanation but cannot override the verifier.
 
 That is a different objective from making pseudocode readable, identifying a known signature, or labelling a sample malicious. The initial supervised experiments use benign programs with known reference behaviour. Preference optimisation and reinforcement learning are later experiments, conditional on having a reliable way to check correctness.
 
@@ -110,7 +97,7 @@ The first Qwen3.5-4B adapter raised correct file-outcome predictions from 1/12 t
 
 The second adapter trained on debugger-observed intermediate values and examples that require abstention when the helper code is missing. On the unchanged holdout, it got 6/12 file outcomes and 6/12 jump directions right, but computed 0/12 comparison operands correctly. Neither adapter produced a fully supported prediction. Subsequent paired tests exposed a shortcut: taking a jump is not the same as reaching a write. The caller-inversion test keeps the callee return fixed and flips which caller path reaches the write.
 
-The larger, independently reviewed benchmark is still planned. It will hold out entire program families and compare equivalent builds, benign lookalikes and cases with missing evidence. Real malware research would use separately reviewed, pre-recorded evidence.
+A larger, independently reviewed benchmark is still planned. The current six-family suite is frozen for regression testing and kept out of training. A broader study would add more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
 ## Development status
 

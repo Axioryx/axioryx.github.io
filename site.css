@@ -139,7 +139,7 @@ footer p { margin: 0; }
 }
 
 .veyra-chart__legend span:last-child::before,
-.veyra-chart__score--withheld .veyra-chart__fill {
+.veyra-chart__score--cited .veyra-chart__fill {
   background: repeating-linear-gradient(135deg, var(--muted) 0 3px, var(--rule) 3px 5px);
 }
 
@@ -155,15 +155,17 @@ footer p { margin: 0; }
 
 .prose .veyra-chart__rows li + li { margin-top: 0; }
 .veyra-chart__rows li:last-child { padding-bottom: 0; }
-.veyra-chart__model { grid-row: span 2; align-self: center; font-weight: 550; }
+.veyra-chart__approach { grid-row: span 2; align-self: center; font-weight: 550; }
 
 .veyra-chart__score {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3ch;
+  grid-template-columns: minmax(0, 1fr) 5ch;
   align-items: center;
   gap: 0.6rem;
   font: 0.75rem/1.5 var(--mono);
 }
+
+.veyra-chart__score > span:last-child { text-align: end; }
 
 .veyra-chart__track {
   width: 100%;
@@ -175,7 +177,7 @@ footer p { margin: 0; }
 
 .veyra-chart__fill {
   display: block;
-  width: calc(var(--accepted) * 12.5%);
+  width: calc(var(--score) * 100% / var(--case-count));
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
@@ -192,7 +194,7 @@ footer p { margin: 0; }
 
 @media (max-width: 32rem) {
   .veyra-chart__rows li { grid-template-columns: minmax(0, 1fr); }
-  .veyra-chart__model { grid-row: auto; margin-bottom: 0.2rem; }
+  .veyra-chart__approach { grid-row: auto; margin-bottom: 0.2rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
