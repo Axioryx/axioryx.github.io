@@ -8,29 +8,31 @@ templateEngineOverride: njk,md
 benchmarks:
   expanded:
     id: vulkan-adapter
-    title: "What changed after fine-tuning?"
-    description: Three held-out programs, six builds, twelve inputs. Both runs used raw disassembly on Radeon Vulkan.
+    title: "Three models · identical disassembly"
+    description: Three held-out programs, six builds, twelve inputs. All three models used raw disassembly on Radeon Vulkan.
     series: &comparison
       - label: Qwen3.5-4B
         style: striped
-      - label: Qwen + Veyra adapter
+      - label: Expanded v2
+        style: segmented
+      - label: Execution v3
         style: solid
     metrics:
       - label: Correct file outcomes
         cases: 12
-        scores: [1, 6]
+        scores: [1, 6, 4]
       - label: Correct comparison values
         cases: 12
-        scores: [2, 2]
+        scores: [2, 2, 1]
       - label: Correct jump directions
         cases: 12
-        scores: [7, 6]
+        scores: [7, 6, 6]
       - label: Exact citations per build
         cases: 6
-        scores: [5, 6]
+        scores: [5, 6, 6]
       - label: Fully supported answers
         cases: 12
-        scores: [0, 2]
+        scores: [0, 2, 1]
   paired:
     id: missing-helper
     title: "What if the evidence is missing?"
@@ -40,13 +42,13 @@ benchmarks:
     metrics:
       - label: Correct outcome · visible
         cases: 8
-        scores: [0, 4]
+        scores: [0, 4, 2]
       - label: Grounded abstention · missing
         cases: 8
-        scores: [0, 6]
+        scores: [0, 6, 8]
       - label: Both views fully correct
         cases: 8
-        scores: [0, 1]
+        scores: [0, 1, 0]
   crossFunction:
     id: cross-function-holdout
     title: "Cross-function reasoning · 10 new program families"
@@ -143,19 +145,21 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-### More answers, but not better arithmetic
+### Better at recognising missing evidence, worse at arithmetic
 
-We trained a QLoRA adapter on 504 examples from benign Windows programs, then tested it against the same untuned model. We asked both to predict whether a program would write a file, calculate the value being compared and cite the instructions behind the decision.
+Does teaching a model to follow register values help it predict what a program does? We compared untuned Qwen3.5-4B with two adapters trained from the same base. Expanded v2 learned from branch outcomes and helper returns. Execution v3 added instruction-by-instruction register values recorded by a debugger.
 
 {{ benchmarkChart(benchmarks.expanded) }}
 
-The adapter answered every time. The base model abstained on ten inputs. But a rule that simply picks the larger input still scored **8/12** on file outcomes, beating both models. Finding the right instructions was easier than calculating what they did.
+Both adapters found the right instructions in all six builds. But v3 computed only one comparison value correctly. A rule that simply picked the larger input scored **8/12** on file outcomes, beating all three models.
 
 {{ benchmarkChart(benchmarks.paired) }}
 
-Saying “unknown” isn’t enough if the model still invents a value. With the helper missing, we required the model to leave the value and jump direction unknown, abstain on the outcome and cite the visible branch. The adapter still guessed twice.
+V3 recognised all eight missing-helper cases: it withheld the outcome, comparison value and jump direction while citing the visible branch. Yet it never got both views fully right for the same input.
 
-[Full comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#expanded-adapter-on-vulkan)
+**Does the model add value beyond static analysis?** Across the 12 main inputs and eight complete inputs from the second experiment, the verifier alone got all 20 fully right. Given the verifier’s intermediate values, v3 got 18 right. It also recovered none of the four paths that stopped the verifier in our separate cross-function test.
+
+[Five-way comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-v3-on-vulkan)
 
 ### Following values across functions
 
@@ -213,7 +217,7 @@ The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/e
 
 In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-The expanded adapter completed 252 updates on Kaggle. Validation loss was 0.1059 on 72 examples from separate program families. The [training workflow](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) keeps the private benchmarks out of training. Our next experiment will teach the model to track register values across instructions and function calls.
+The [execution corpus](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-reasoning-corpus) contains 672 training and 96 validation examples. V3 completed 336 updates on Kaggle. Its validation loss was lower than v2’s, but the tasks changed. Our next question is where the first incorrect register value appears and whether that changes with compiler settings or input order.
 
 These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
