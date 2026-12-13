@@ -1,5 +1,5 @@
 {% macro benchmarkChart(chart) -%}
-<figure class="veyra-chart" aria-labelledby="{{ chart.id }}-title">
+<figure class="veyra-chart{% if chart.units %} veyra-chart--units{% endif %}" aria-labelledby="{{ chart.id }}-title">
   <figcaption>
     <strong id="{{ chart.id }}-title">{{ chart.title | escape }}</strong>
     <span>{{ chart.description | escape }}</span>

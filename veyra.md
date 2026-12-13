@@ -6,6 +6,47 @@ permalink: /veyra/index.html
 mainClass: intro prose
 templateEngineOverride: njk,md
 benchmarks:
+  expanded:
+    id: vulkan-adapter
+    title: "What changed after fine-tuning?"
+    description: Three held-out programs, six builds, twelve inputs. Both runs used raw disassembly on Radeon Vulkan.
+    series: &comparison
+      - label: Qwen3.5-4B
+        style: striped
+      - label: Qwen + Veyra adapter
+        style: solid
+    metrics:
+      - label: Correct file outcomes
+        cases: 12
+        scores: [1, 6]
+      - label: Correct comparison values
+        cases: 12
+        scores: [2, 2]
+      - label: Correct jump directions
+        cases: 12
+        scores: [7, 6]
+      - label: Exact citations per build
+        cases: 6
+        scores: [5, 6]
+      - label: Fully supported answers
+        cases: 12
+        scores: [0, 2]
+  paired:
+    id: missing-helper
+    title: "What if the evidence is missing?"
+    description: Each block represents one of eight inputs. We scored each input with the helper visible and again with it removed.
+    units: true
+    series: *comparison
+    metrics:
+      - label: Correct outcome · visible
+        cases: 8
+        scores: [0, 4]
+      - label: Grounded abstention · missing
+        cases: 8
+        scores: [0, 6]
+      - label: Both views fully correct
+        cases: 8
+        scores: [0, 1]
   crossFunction:
     id: cross-function-holdout
     title: "Cross-function reasoning · 10 new program families"
@@ -65,7 +106,7 @@ benchmarks:
         scores: [24, 0, 9]
   adapters:
     id: branch-adapter-benchmark
-    title: "Raw disassembly: earlier QLoRA pilots"
+    title: "Earlier QLoRA pilots · CPU baseline"
     description: Qwen3.5-4B compared on identical prompts from three benign program families.
     series:
       - label: Untuned
@@ -101,6 +142,20 @@ Veyra is a specialised language model under development for semantic program ana
 </nav>
 
 <h2 id="progress">Research progress</h2>
+
+### More answers, but not better arithmetic
+
+We trained a QLoRA adapter on 504 examples from benign Windows programs, then tested it against the same untuned model. We asked both to predict whether a program would write a file, calculate the value being compared and cite the instructions behind the decision.
+
+{{ benchmarkChart(benchmarks.expanded) }}
+
+The adapter answered every time. The base model abstained on ten inputs. But a rule that simply picks the larger input still scored **8/12** on file outcomes, beating both models. Finding the right instructions was easier than calculating what they did.
+
+{{ benchmarkChart(benchmarks.paired) }}
+
+Saying “unknown” isn’t enough if the model still invents a value. With the helper missing, we required the model to leave the value and jump direction unknown, abstain on the outcome and cite the visible branch. The adapter still guessed twice.
+
+[Full comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#expanded-adapter-on-vulkan)
 
 ### Following values across functions
 
@@ -158,7 +213,7 @@ The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/e
 
 In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-The [resumable QLoRA notebook](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) now supports Kaggle and Colab. The expanded branch corpus contains 504 training examples and 72 validation examples. We keep the private holdouts separate. No new checkpoint results are available for this expanded corpus.
+The expanded adapter completed 252 updates on Kaggle. Validation loss was 0.1059 on 72 examples from separate program families. The [training workflow](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) keeps the private benchmarks out of training. Our next experiment will teach the model to track register values across instructions and function calls.
 
 These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
