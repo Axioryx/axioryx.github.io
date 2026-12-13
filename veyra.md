@@ -6,6 +6,26 @@ permalink: /veyra/index.html
 mainClass: intro prose
 templateEngineOverride: njk,md
 benchmarks:
+  crossFunction:
+    id: cross-function-holdout
+    title: "Cross-function reasoning · 10 new program families"
+    description: Untuned Qwen3.5-4B interpreting static evidence locally on Radeon Vulkan.
+    series:
+      - label: Correct predictions
+        style: solid
+    metrics:
+      - label: All four fields correct
+        cases: 40
+        scores: [31]
+      - label: Both views fully correct
+        cases: 20
+        scores: [14]
+      - label: Known final values
+        cases: 30
+        scores: [26]
+      - label: Required abstentions
+        cases: 10
+        scores: [10]
   signFlag:
     id: sign-flag-benchmark
     title: "Second native holdout: sign-flag coverage"
@@ -82,7 +102,21 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-The workbench can now follow sign-flag jumps after supported comparisons and register self-tests. We reran the second private holdout on the same cases and native reference observations to isolate the change in verifier coverage.
+### Following values across functions
+
+Can a model tell which function ran, what it returned and how the caller used that value? We tested 20 inputs on 10 new benign Windows programs. Each input appeared twice: once with the full listing and once with a helper removed. Half the omissions affected the answer.
+
+{{ benchmarkChart(benchmarks.crossFunction) }}
+
+The model saw one static path at a time, including helper returns and arithmetic operands, but not the final answer. We checked four fields against native runs: the first helper’s return, the selected route, that route’s return and the final result.
+
+Getting the final number right did not always mean understanding the path. In three cases, Qwen returned the right number but named the wrong helper. A register the verifier didn’t support stopped analysis of four more cases. We kept them in the [frozen holdout results](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#frozen-cross-function-holdout).
+
+This measures how an existing model interprets evidence, not a gain from training Veyra.
+
+### Earlier disassembly experiments
+
+The workbench can follow sign-flag jumps after supported comparisons and register self-tests. We reran the second private holdout on the same cases and native reference observations to isolate the change in verifier coverage.
 
 {{ benchmarkChart(benchmarks.signFlag) }}
 
@@ -124,7 +158,7 @@ The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/e
 
 In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-The [corpus and resumable Colab QLoRA setup](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) describe how to prepare native-verified benign training examples and train with a free GPU when available. The frozen native holdouts stay local and out of training.
+The [resumable QLoRA notebook](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#build-a-supervised-branch-corpus) now supports Kaggle and Colab. The expanded branch corpus contains 504 training examples and 72 validation examples. We keep the private holdouts separate. No new checkpoint results are available for this expanded corpus.
 
 These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
