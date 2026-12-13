@@ -49,6 +49,40 @@ benchmarks:
       - label: Both views fully correct
         cases: 8
         scores: [0, 1, 0]
+  state:
+    id: state-tracking
+    title: "Following the same 70 register updates"
+    description: Four benign programs, two compiler settings and two inputs per build. Each row counts correct values after the same instructions.
+    series: *comparison
+    metrics:
+      - label: Paired · ascending
+        cases: 70
+        scores: [19, 9, 34]
+      - label: Paired · reversed
+        cases: 70
+        scores: [15, 7, 20]
+      - label: One input at a time
+        cases: 70
+        scores: [21, 12, 30]
+      - label: One instruction at a time
+        cases: 70
+        scores: [42, 52, 55]
+  statePaths:
+    id: state-paths
+    title: "From instruction to outcome"
+    description: The first row supplies the correct starting values. The other two use a single input, with the helper visible or missing.
+    units: true
+    series: *comparison
+    metrics:
+      - label: Isolated XOR and AND
+        cases: 16
+        scores: [0, 0, 3]
+      - label: Entire path correct
+        cases: 16
+        scores: [1, 0, 1]
+      - label: Correct abstentions
+        cases: 16
+        scores: [0, 1, 3]
   crossFunction:
     id: cross-function-holdout
     title: "Cross-function reasoning · 10 new program families"
@@ -145,6 +179,22 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
+### Where does the model lose track?
+
+A program multiplies 4 by 13, leaves 52 in the return register and returns. In one run, Veyra v3 predicted every register update correctly, including 52, then reported a return value of zero.
+
+We recorded the register values with a debugger and asked three models to follow the same instructions on Radeon Vulkan. First we changed the order of two inputs, then gave each input its own request. Finally we showed one instruction at a time with its actual starting values.
+
+{{ benchmarkChart(benchmarks.state) }}
+
+Giving v3 the starting values helped, but some operations remained difficult. It solved every isolated addition and multiplication, yet missed 13 of 16 bitwise operations. Following a whole path also required getting the return, branch and file outcome right.
+
+{{ benchmarkChart(benchmarks.statePaths) }}
+
+Checking the reported return against the model’s own register values recovered two complete answers for v3 across 32 paired presentations. It recovered none in the single-input runs. The isolated tasks also use shorter prompts and simpler answers, so the gap does not tell us how much is due to losing track of earlier values.
+
+[State Tracking benchmark, results and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking)
+
 ### Better at recognising missing evidence, worse at arithmetic
 
 Does teaching a model to follow register values help it predict what a program does? We compared untuned Qwen3.5-4B with two adapters trained from the same base. Expanded v2 learned from branch outcomes and helper returns. Execution v3 added instruction-by-instruction register values recorded by a debugger.
@@ -217,7 +267,7 @@ The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/e
 
 In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-The [execution corpus](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-reasoning-corpus) contains 672 training and 96 validation examples. V3 completed 336 updates on Kaggle. Its validation loss was lower than v2’s, but the tasks changed. Our next question is where the first incorrect register value appears and whether that changes with compiler settings or input order.
+The [execution corpus](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-reasoning-corpus) contains 672 training and 96 validation examples. V3 completed 336 updates on Kaggle. Its validation loss was lower than v2’s, but the tasks changed. For v4, we’re testing whether training on individual operations and short sequences helps the model carry correct register values through a complete program.
 
 These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 
