@@ -173,6 +173,7 @@ Veyra is a specialised language model under development for semantic program ana
 <nav class="project-links" aria-label="Veyra project">
   <a href="#progress">Progress</a>
   <a href="#approach">Approach</a>
+  <a href="#compute">Compute</a>
   <a href="#evaluation">Evaluation</a>
   <a href="https://github.com/Axioryx/veyra">Workbench code ↗</a>
 </nav>
@@ -251,9 +252,11 @@ The workbench reads ordinary GNU objdump listings for Windows x64 without execut
 
 That is a different objective from making pseudocode readable, identifying a known signature, or labelling a sample malicious. The initial supervised experiments use benign programs with known reference behaviour. Preference optimisation and reinforcement learning are later experiments, conditional on having a reliable way to check correctness.
 
-## Local and open
+<h2 id="compute">Training on Kaggle, testing locally</h2>
 
-The goal is technically useful, private analysis on commodity hardware without mandatory cloud services. Tool access and execution permissions stay separate from the model. The project will measure incorrect refusals on legitimate analysis tasks, rather than treating unrestricted responses as a measure of competence.
+**Training.** We use [Kaggle’s free GPU notebooks](https://www.kaggle.com/docs/notebooks) to fine-tune Qwen3.5-4B. The [v4 training notebook](https://github.com/Axioryx/veyra/blob/main/training/veyra_branch_colab.ipynb) uses one NVIDIA Tesla T4. With QLoRA, we keep the base model frozen in 4-bit precision and train a small adapter instead of updating every weight.
+
+**Evaluation.** We run benchmarks on a laptop with AMD Radeon 680M integrated graphics using llama.cpp and Vulkan. We upload training and validation examples from benign programs to Kaggle, but keep the held-out tests and answer keys local. This lets us measure how well the model works on the hardware we want researchers to use.
 
 <h2 id="evaluation">Evaluation</h2>
 
@@ -273,6 +276,6 @@ These controlled benign programs do not establish general reverse-engineering or
 
 ## Development status
 
-**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench, benchmark pilots and training workflow. Experimental adapters have been trained and evaluated locally, but no model weights have been publicly released.
+**Research and development.** The public [Veyra repository](https://github.com/Axioryx/veyra) contains the local workbench, benchmark pilots and training workflow. We have evaluated experimental adapters locally, but have not publicly released model weights.
 
 Veyra-Temporal remains a separate, secondary experiment on defensive early warning.
