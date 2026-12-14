@@ -53,36 +53,44 @@ benchmarks:
     id: state-tracking
     title: "Following the same 70 register updates"
     description: Four benign programs, two compiler settings and two inputs per build. Each row counts correct values after the same instructions.
-    series: *comparison
+    series: &stateModels
+      - label: Qwen3.5-4B
+        style: striped
+      - label: Expanded v2
+        style: segmented
+      - label: Execution v3
+        style: muted
+      - label: Transitions v4
+        style: solid
     metrics:
       - label: Paired · ascending
         cases: 70
-        scores: [19, 9, 34]
+        scores: [19, 9, 34, 40]
       - label: Paired · reversed
         cases: 70
-        scores: [15, 7, 20]
+        scores: [15, 7, 20, 41]
       - label: One input at a time
         cases: 70
-        scores: [21, 12, 30]
+        scores: [21, 12, 30, 41]
       - label: One instruction at a time
         cases: 70
-        scores: [42, 52, 55]
+        scores: [42, 52, 55, 64]
   statePaths:
     id: state-paths
     title: "From instruction to outcome"
     description: The first row supplies the correct starting values. The other two use a single input, with the helper visible or missing.
     units: true
-    series: *comparison
+    series: *stateModels
     metrics:
       - label: Isolated XOR and AND
         cases: 16
-        scores: [0, 0, 3]
+        scores: [0, 0, 3, 10]
       - label: Entire path correct
         cases: 16
-        scores: [1, 0, 1]
+        scores: [1, 0, 1, 4]
       - label: Correct abstentions
         cases: 16
-        scores: [0, 1, 3]
+        scores: [0, 1, 3, 16]
   crossFunction:
     id: cross-function-holdout
     title: "Cross-function reasoning · 10 new program families"
@@ -180,19 +188,19 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-### Where does the model lose track?
+### Veyra v4 · Can it follow a whole program?
 
-A program multiplies 4 by 13, leaves 52 in the return register and returns. In one run, Veyra v3 predicted every register update correctly, including 52, then reported a return value of zero.
+V4 solved **4 of 16 complete paths**, up from one for v3. Those four successes came from two inputs, each compiled twice. We counted an answer only if every register update, the return value, the branch decision and the file outcome matched what we observed.
 
-We recorded the register values with a debugger and asked three models to follow the same instructions on Radeon Vulkan. First we changed the order of two inputs, then gave each input its own request. Finally we showed one instruction at a time with its actual starting values.
+We trained v4 on individual instructions and short sequences as well as complete programs. To see what changed, we gave four models the same listings on Radeon Vulkan. We reversed the input order, tried one input at a time and finally supplied the actual starting values for each instruction.
 
 {{ benchmarkChart(benchmarks.state) }}
 
-Giving v3 the starting values helped, but some operations remained difficult. It solved every isolated addition and multiplication, yet missed 13 of 16 bitwise operations. Following a whole path also required getting the return, branch and file outcome right.
+With the starting values supplied, v4 made just six mistakes: four XORs and two ANDs. Without that help, reversing the two inputs changed its predictions on 12 of 16 paths. Only one path was completely correct in both orders.
 
 {{ benchmarkChart(benchmarks.statePaths) }}
 
-Checking the reported return against the model’s own register values recovered two complete answers for v3 across 32 paired presentations. It recovered none in the single-input runs. The isolated tasks also use shorter prompts and simpler answers, so the gap does not tell us how much is due to losing track of earlier values.
+When we explicitly removed the helper function, v4 left the return, branch and outcome unknown every time. That tells us how it responds to a marked gap, not whether it can spot missing evidence on its own. These programs helped us choose what to teach v4, so we need a separate test on unfamiliar programs.
 
 [State Tracking benchmark, results and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking)
 
@@ -270,7 +278,7 @@ The [disassembly-only branch pilot](https://github.com/Axioryx/veyra/blob/main/e
 
 In these small adapter pilots, the best file-outcome result matched a rule that predicts a write for the larger input. Neither adapter improved fully supported predictions, which also require the right operand, jump direction and citations. A subsequent caller-inversion test holds the callee's return value fixed and flips which caller path reaches the write.
 
-The [execution corpus](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-reasoning-corpus) contains 672 training and 96 validation examples. V3 completed 336 updates on Kaggle. Its validation loss was lower than v2’s, but the tasks changed. For v4, we’re testing whether training on individual operations and short sequences helps the model carry correct register values through a complete program.
+[Execution v3](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-reasoning-corpus) and [Transitions v4](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#register-transitions-v4) each trained for 336 updates on Kaggle using 672 training and 96 validation examples. The tasks changed, so we compare the adapters on identical benchmark prompts rather than by validation loss.
 
 These controlled benign programs do not establish general reverse-engineering or malware analysis ability. A broader benchmark would need independent review, more compiler variants and ambiguous evidence. Real malware research would use separately reviewed, pre-recorded evidence.
 

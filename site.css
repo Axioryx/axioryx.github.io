@@ -148,6 +148,8 @@ footer p { margin: 0; }
   --bar-fill: repeating-linear-gradient(90deg, var(--bar-primary) 0 5px, var(--bar-track) 5px 7px);
 }
 
+.veyra-chart [data-series="muted"] { --bar-fill: var(--bar-secondary); }
+
 .veyra-chart__legend span::before,
 .veyra-chart__fill { background: var(--bar-fill, var(--bar-primary)); }
 
