@@ -11,7 +11,7 @@
   </div>
   <ul class="veyra-chart__rows" role="list">
     {% for metric in chart.metrics -%}
-    <li class="veyra-chart__metric" style="--case-count: {{ metric.cases }}">
+    <li class="veyra-chart__metric" style="--case-count: {{ metric.cases }}; --score-width: {{ ((metric.cases ~ '') | length) * 2 + 1 }}ch">
       <span class="veyra-chart__label">{{ metric.label | escape }}</span>
       <div class="veyra-chart__scores">
         {% for score in metric.scores -%}

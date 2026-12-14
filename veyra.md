@@ -51,8 +51,8 @@ benchmarks:
         scores: [0, 1, 0]
   state:
     id: state-tracking
-    title: "Following the same 70 register updates"
-    description: Four benign programs, two compiler settings and two inputs per build. Each row counts correct values after the same instructions.
+    title: "Correct register values · both suites"
+    description: The same writes are scored twice, first from the full listing with one input, then with each instruction shown separately and its starting values supplied.
     series: &stateModels
       - label: Qwen3.5-4B
         style: striped
@@ -62,35 +62,33 @@ benchmarks:
         style: muted
       - label: Transitions v4
         style: solid
+      - label: Boundaries v5
+        style: lined
     metrics:
-      - label: Paired · ascending
-        cases: 70
-        scores: [19, 9, 34, 40]
-      - label: Paired · reversed
-        cases: 70
-        scores: [15, 7, 20, 41]
-      - label: One input at a time
-        cases: 70
-        scores: [21, 12, 30, 41]
-      - label: One instruction at a time
-        cases: 70
-        scores: [42, 52, 55, 64]
+      - label: Full listing · one input
+        cases: 136
+        scores: [39, 29, 54, 76, 80]
+      - label: Isolated instructions
+        cases: 136
+        scores: [80, 91, 103, 113, 112]
   statePaths:
     id: state-paths
-    title: "From instruction to outcome"
-    description: The first row supplies the correct starting values. The other two use a single input, with the helper visible or missing.
-    units: true
+    title: "Exact paths and abstentions · both suites"
+    description: The paired score counts each path twice, once per input order. The abstention score uses single-input listings with a marked missing helper.
     series: *stateModels
     metrics:
-      - label: Isolated XOR and AND
-        cases: 16
-        scores: [0, 0, 3, 10]
-      - label: Entire path correct
-        cases: 16
-        scores: [1, 0, 1, 4]
+      - label: Exact · one input
+        cases: 32
+        scores: [1, 1, 1, 5, 6]
+      - label: Exact · paired orders pooled
+        cases: 64
+        scores: [0, 1, 0, 8, 13]
+      - label: Exact in both orders
+        cases: 32
+        scores: [0, 0, 0, 1, 3]
       - label: Correct abstentions
-        cases: 16
-        scores: [0, 1, 3, 16]
+        cases: 32
+        scores: [0, 1, 7, 32, 32]
   crossFunction:
     id: cross-function-holdout
     title: "Cross-function reasoning · 10 new program families"
@@ -188,21 +186,30 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
-### Veyra v4 · Can it follow a whole program?
+### Veyra v5 · Better on paired inputs, still misses most paths
 
-V4 solved **4 of 16 complete paths**, up from one for v3. Those four successes came from two inputs, each compiled twice. We counted an answer only if every register update, the return value, the branch decision and the file outcome matched what we observed.
-
-We trained v4 on individual instructions and short sequences as well as complete programs. To see what changed, we gave four models the same listings on Radeon Vulkan. We reversed the input order, tried one input at a time and finally supplied the actual starting values for each instruction.
+V5 added training examples around signed comparison boundaries and with inputs shown in pairs. We ran v5 on Radeon Vulkan and rescored saved predictions from four earlier models on the same prompts. The original diagnostic and transfer suite each cover four benign programs, two compiler settings and two inputs per build.
 
 {{ benchmarkChart(benchmarks.state) }}
 
-With the starting values supplied, v4 made just six mistakes: four XORs and two ANDs. Without that help, reversing the two inputs changed its predictions on 12 of 16 paths. Only one path was completely correct in both orders.
+V5 improved register tracking in full listings (**80/136** versus v4’s **76/136**), but got one fewer instruction right when given the starting values. An exact path requires every register update, the return value, the branch decision and the file outcome to match.
 
 {{ benchmarkChart(benchmarks.statePaths) }}
 
-When we explicitly removed the helper function, v4 left the return, branch and outcome unknown every time. That tells us how it responds to a marked gap, not whether it can spot missing evidence on its own. These programs helped us choose what to teach v4, so we need a separate test on unfamiliar programs.
+From v4 to v5, the exact-path totals hide cases that changed in both directions:
 
-[State Tracking benchmark, results and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking)
+- **Original diagnostic:** Single-input paths stayed at **4/16** (3 gained, 3 lost). Paired answers rose from **6/32 to 7/32** (4 gained, 3 lost).
+- **Transfer suite:** Single-input paths rose from **1/16 to 2/16** (2 gained, 1 lost). Paired answers rose from **2/32 to 6/32** (4 gained, none lost).
+
+Reversing input order still changed v5’s answers on **21/32** paths, down from **27/32** for v4. Both abstained on every explicitly marked omission; that does not test whether they can find missing evidence on their own. As a fallback on the 16 intact paths the verifier could not resolve, each recovered 3 outcomes and made wrong claims on 13.
+
+The [original diagnostic](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking) informed v4’s training design. The [transfer suite](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-transfer-test) uses different programs but the same caller and task format. Neither establishes general program or malware understanding.
+
+### Veyra v6 · Curriculum and benchmark prepared, not trained
+
+Can a model carry a value from one function to the next, and stop when the evidence runs out? The [v6 curriculum](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#v6-curriculum) has **10,000 training** and **1,000 validation** examples. They range from single arithmetic operations to calls between functions and traces with a deliberately incorrect step. We check the answers against native x86-64 arithmetic.
+
+The [frozen benchmark](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#v6-transfer-benchmark) reserves **400 tasks** from 20 other program families. Anyone can regenerate them, but they’re excluded from the [training ZIP](https://github.com/Axioryx/veyra/raw/main/training/veyra_branch_colab_inputs.zip). This tests transfer between synthetic programs, not general software or malware comprehension.
 
 ### Better at recognising missing evidence, worse at arithmetic
 
@@ -218,7 +225,7 @@ V3 recognised all eight missing-helper cases: it withheld the outcome, compariso
 
 **Does the model add value beyond static analysis?** Across the 12 main inputs and eight complete inputs from the second experiment, the verifier alone got all 20 fully right. Given the verifier’s intermediate values, v3 got 18 right. It also recovered none of the four paths that stopped the verifier in our separate cross-function test.
 
-[Five-way comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-v3-on-vulkan)
+[Execution v3 comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-v3-on-vulkan)
 
 ### Following values across functions
 
@@ -262,7 +269,7 @@ That is a different objective from making pseudocode readable, identifying a kno
 
 <h2 id="compute">Training on Kaggle, testing locally</h2>
 
-**Training.** We use [Kaggle’s free GPU notebooks](https://www.kaggle.com/docs/notebooks) to fine-tune Qwen3.5-4B. The [v4 training notebook](https://github.com/Axioryx/veyra/blob/main/training/veyra_branch_colab.ipynb) uses one NVIDIA Tesla T4. With QLoRA, we keep the base model frozen in 4-bit precision and train a small adapter instead of updating every weight.
+**Training.** We use [Kaggle’s free GPU notebooks](https://www.kaggle.com/docs/notebooks) to fine-tune Qwen3.5-4B. The [training notebook](https://github.com/Axioryx/veyra/blob/main/training/veyra_branch_colab.ipynb) targets one NVIDIA Tesla T4. With QLoRA, we keep the base model frozen in 4-bit precision and train a small adapter instead of updating every weight.
 
 **Evaluation.** We run benchmarks on a laptop with AMD Radeon 680M integrated graphics using llama.cpp and Vulkan. We upload training and validation examples from benign programs to Kaggle, but keep the held-out tests and answer keys local. This lets us measure how well the model works on the hardware we want researchers to use.
 

@@ -150,6 +150,10 @@ footer p { margin: 0; }
 
 .veyra-chart [data-series="muted"] { --bar-fill: var(--bar-secondary); }
 
+.veyra-chart [data-series="lined"] {
+  --bar-fill: repeating-linear-gradient(0deg, var(--bar-primary) 0 2px, var(--bar-track) 2px 3px);
+}
+
 .veyra-chart__legend span::before,
 .veyra-chart__fill { background: var(--bar-fill, var(--bar-primary)); }
 
@@ -171,7 +175,7 @@ footer p { margin: 0; }
 
 .veyra-chart__score {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5ch;
+  grid-template-columns: minmax(0, 1fr) max(5ch, var(--score-width));
   align-items: center;
   gap: 0.6rem;
   font: 0.75rem/1.5 var(--mono);
