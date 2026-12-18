@@ -6,6 +6,53 @@ permalink: /veyra/index.html
 mainClass: intro prose
 templateEngineOverride: njk,md
 benchmarks:
+  curriculum:
+    id: curriculum-v6
+    title: "From one calculation to a complete sequence"
+    description: Four models on the same synthetic tasks. A complete sequence needs every register value, the jump direction and the simulated write.
+    series: &curriculumModels
+      - label: Qwen3.5-4B
+        style: striped
+      - label: V5
+        style: lined
+      - label: V6 pilot
+        style: segmented
+      - label: V6 full
+        style: solid
+    metrics:
+      - label: Exact answers · all tasks
+        cases: 400
+        scores: [32, 38, 112, 144]
+      - label: Arithmetic
+        cases: 80
+        scores: [12, 14, 22, 36]
+      - label: Short register traces
+        cases: 80
+        scores: [0, 0, 3, 11]
+      - label: Complete sequences
+        cases: 80
+        scores: [0, 0, 0, 4]
+      - label: Individual register updates · partial credit
+        cases: 864
+        scores: [24, 28, 153, 319]
+  evidence:
+    id: evidence-v6
+    title: "Decisions, calls and missing evidence"
+    description: Standalone branches supply the value to compare. Calls require the model to compute both helper returns and the caller’s result.
+    series: *curriculumModels
+    metrics:
+      - label: Standalone branches
+        cases: 60
+        scores: [20, 17, 59, 60]
+      - label: Two helpers and caller
+        cases: 40
+        scores: [0, 0, 0, 3]
+      - label: Missing helper
+        cases: 40
+        scores: [0, 7, 20, 22]
+      - label: Trace audits
+        cases: 20
+        scores: [0, 0, 8, 8]
   expanded:
     id: vulkan-adapter
     title: "Three models · identical disassembly"
@@ -186,6 +233,22 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
+### Veyra v6 · More correct calculations, few complete paths
+
+Full v6 solved **4 of 80 complete sequences**. None of the earlier models solved one. Across all 400 tasks, accuracy rose from **28% in the pilot to 36%**. We trained the two adapters separately on Kaggle, using 1,000 examples for the pilot and 10,000 for the full run.
+
+{{ benchmarkChart(benchmarks.curriculum) }}
+
+The model often got the decision right for the wrong reason. In 65 of 80 sequences it predicted the correct jump and simulated write, but only four also had every intermediate value right. We count individual register updates separately, not as extra tasks.
+
+{{ benchmarkChart(benchmarks.evidence) }}
+
+**Where it still fails.** Both helpers returned zero in all three successful call chains. When the first helper was missing, v6 correctly withheld all results in 20/20 cases. When only the second was missing, it preserved the known first return in just 2/20. It accepted every proposed trace, including all 12 with a deliberate error.
+
+The [frozen benchmark](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#v6-transfer-benchmark) uses 20 synthetic program families excluded from the [training ZIP](https://github.com/Axioryx/veyra/raw/main/training/veyra_branch_colab_inputs.zip). We checked the labels against native x86-64 arithmetic and evaluated locally on Radeon Vulkan. These are generated exercises, not compiled Windows binaries or malware samples.
+
+[Four-model results and decoding method ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#v6-results-on-vulkan) · [Training runs ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#v6-curriculum)
+
 ### Veyra v5 · Better on paired inputs, still misses most paths
 
 V5 added training examples around signed comparison boundaries and with inputs shown in pairs. We ran v5 on Radeon Vulkan and rescored saved predictions from four earlier models on the same prompts. The original diagnostic and transfer suite each cover four benign programs, two compiler settings and two inputs per build.
@@ -204,12 +267,6 @@ From v4 to v5, the exact-path totals hide cases that changed in both directions:
 Reversing input order still changed v5’s answers on **21/32** paths, down from **27/32** for v4. Both abstained on every explicitly marked omission; that does not test whether they can find missing evidence on their own. As a fallback on the 16 intact paths the verifier could not resolve, each recovered 3 outcomes and made wrong claims on 13.
 
 The [original diagnostic](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking) informed v4’s training design. The [transfer suite](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-transfer-test) uses different programs but the same caller and task format. Neither establishes general program or malware understanding.
-
-### Veyra v6 · Curriculum and benchmark prepared, not trained
-
-Can a model carry a value from one function to the next, and stop when the evidence runs out? The [v6 curriculum](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#v6-curriculum) has **10,000 training** and **1,000 validation** examples. They range from single arithmetic operations to calls between functions and traces with a deliberately incorrect step. We check the answers against native x86-64 arithmetic.
-
-The [frozen benchmark](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#v6-transfer-benchmark) reserves **400 tasks** from 20 other program families. Anyone can regenerate them, but they’re excluded from the [training ZIP](https://github.com/Axioryx/veyra/raw/main/training/veyra_branch_colab_inputs.zip). This tests transfer between synthetic programs, not general software or malware comprehension.
 
 ### Better at recognising missing evidence, worse at arithmetic
 
