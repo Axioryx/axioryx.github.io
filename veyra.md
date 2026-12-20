@@ -233,6 +233,14 @@ Veyra is a specialised language model under development for semantic program ana
 
 <h2 id="progress">Research progress</h2>
 
+### Veyra v7 · The verifier improved; neither checkpoint passed
+
+We trained a small adapter on one Kaggle Tesla T4 using 164 training and 29 validation examples, then evaluated checkpoints 41 and 82 locally on Radeon Vulkan. **Neither passed the mixed known/unknown checkpoint gate.** Both scored zero exact mixed paths: withholding unsupported claims did not help if the model also missed facts it could have recovered.
+
+In a separate development check on two compiled benign Windows programs, the **verifier-assisted system improved from 6/8 to 8/8 exact paths** with both checkpoints unchanged. The verifier proved two caller results despite a missing helper, so those inputs bypassed the model. This is a verifier result on development cases, not a blind model benchmark. No v7 weights have been released.
+
+[Pilot results, gate thresholds, and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/V7-PILOT.md)
+
 ### Veyra v6 · More correct calculations, few complete paths
 
 Full v6 solved **4 of 80 complete sequences**. None of the earlier models solved one. Across all 400 tasks, accuracy rose from **28% in the pilot to 36%**. We trained the two adapters separately on Kaggle, using 1,000 examples for the pilot and 10,000 for the full run.
