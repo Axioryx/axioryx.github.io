@@ -96,146 +96,6 @@ benchmarks:
       - label: Trace audits
         cases: 20
         scores: [8, 18]
-  expanded:
-    id: vulkan-adapter
-    title: "Three models · identical disassembly"
-    description: Three held-out programs, six builds, twelve inputs. All three models used raw disassembly on Radeon Vulkan.
-    series: &comparison
-      - label: Qwen3.5-4B
-        style: striped
-      - label: Expanded v2
-        style: segmented
-      - label: Execution v3
-        style: solid
-    metrics:
-      - label: Correct file outcomes
-        cases: 12
-        scores: [1, 6, 4]
-      - label: Correct comparison values
-        cases: 12
-        scores: [2, 2, 1]
-      - label: Correct jump directions
-        cases: 12
-        scores: [7, 6, 6]
-      - label: Exact citations per build
-        cases: 6
-        scores: [5, 6, 6]
-      - label: Fully supported answers
-        cases: 12
-        scores: [0, 2, 1]
-  paired:
-    id: missing-helper
-    title: "What if the evidence is missing?"
-    description: Each block represents one of eight inputs. We scored each input with the helper visible and again with it removed.
-    units: true
-    series: *comparison
-    metrics:
-      - label: Correct outcome · visible
-        cases: 8
-        scores: [0, 4, 2]
-      - label: Grounded abstention · missing
-        cases: 8
-        scores: [0, 6, 8]
-      - label: Both views fully correct
-        cases: 8
-        scores: [0, 1, 0]
-  state:
-    id: state-tracking
-    title: "Correct register values · both suites"
-    description: The same writes are scored twice, first from the full listing with one input, then with each instruction shown separately and its starting values supplied.
-    series: &stateModels
-      - label: Qwen3.5-4B
-        style: striped
-      - label: Expanded v2
-        style: segmented
-      - label: Execution v3
-        style: muted
-      - label: Transitions v4
-        style: solid
-      - label: Boundaries v5
-        style: lined
-    metrics:
-      - label: Full listing · one input
-        cases: 136
-        scores: [39, 29, 54, 76, 80]
-      - label: Isolated instructions
-        cases: 136
-        scores: [80, 91, 103, 113, 112]
-  statePaths:
-    id: state-paths
-    title: "Exact paths and abstentions · both suites"
-    description: The paired score counts each path twice, once per input order. The abstention score uses single-input listings with a marked missing helper.
-    series: *stateModels
-    metrics:
-      - label: Exact · one input
-        cases: 32
-        scores: [1, 1, 1, 5, 6]
-      - label: Exact · paired orders pooled
-        cases: 64
-        scores: [0, 1, 0, 8, 13]
-      - label: Exact in both orders
-        cases: 32
-        scores: [0, 0, 0, 1, 3]
-      - label: Correct abstentions
-        cases: 32
-        scores: [0, 1, 7, 32, 32]
-  crossFunction:
-    id: cross-function-holdout
-    title: "Cross-function reasoning · 10 new program families"
-    description: Untuned Qwen3.5-4B interpreting static evidence locally on Radeon Vulkan.
-    series:
-      - label: Correct predictions
-        style: solid
-    metrics:
-      - label: All four fields correct
-        cases: 40
-        scores: [31]
-      - label: Both views fully correct
-        cases: 20
-        scores: [14]
-      - label: Known final values
-        cases: 30
-        scores: [26]
-      - label: Required abstentions
-        cases: 10
-        scores: [10]
-  signFlag:
-    id: sign-flag-benchmark
-    title: "Second native holdout: sign-flag coverage"
-    description: Matched evidence-card reviews with the same Qwen3.5-4B on Radeon Vulkan.
-    series:
-      - label: Before sign-flag support
-        style: striped
-      - label: After sign-flag support
-        style: solid
-    metrics:
-      - label: Correct findings
-        cases: 24
-        scores: [21, 24]
-      - label: Findings with exact citations
-        cases: 24
-        scores: [20, 24]
-      - label: Exactly cited blockers
-        cases: 7
-        scores: [6, 7]
-  snapshot:
-    id: six-family-benchmark
-    title: Original six-family disassembly snapshot
-    description: Both Qwen reviews used the same untuned Qwen3.5-4B locally.
-    series:
-      - label: Offline verifier
-        style: solid
-      - label: Qwen · disassembly only
-        style: striped
-      - label: Qwen · evidence cards
-        style: segmented
-    metrics:
-      - label: Correct findings
-        cases: 24
-        scores: [24, 3, 22]
-      - label: Findings with exact citations
-        cases: 24
-        scores: [24, 0, 9]
   adapters:
     id: branch-adapter-benchmark
     title: "Earlier QLoRA pilots · CPU baseline"
@@ -314,66 +174,18 @@ The [frozen benchmark](https://github.com/Axioryx/veyra/blob/main/evaluation/PRO
 
 [Four-model results and decoding method ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#v6-results-on-vulkan) · [Training runs ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#v6-curriculum)
 
-### Veyra v5 · Better on paired inputs, still misses most paths
+### Earlier runs · v2 through v5
 
-V5 added training examples around signed comparison boundaries and with inputs shown in pairs. We ran v5 on Radeon Vulkan and rescored saved predictions from four earlier models on the same prompts. The original diagnostic and transfer suite each cover four benign programs, two compiler settings and two inputs per build.
+The work before v6 built the pieces the current benchmark rests on. The full tables and training settings live in the linked docs rather than on this page.
 
-{{ benchmarkChart(benchmarks.state) }}
+**Base model and verifier.** On six benign x64 families the offline verifier scored 24/24 findings with exact citations; untuned Qwen3.5-4B reached 22/24 only when given evidence cards, and still made definite claims on blocked paths. Adding sign-flag support to the verifier lifted a second private holdout from 21/24 to 24/24 with no retraining. A 10-family cross-function holdout showed the untuned model often returns the right final number for the wrong reason, so the path, not the answer, is what needs checking.
 
-V5 improved register tracking in full listings (**80/136** versus v4’s **76/136**), but got one fewer instruction right when given the starting values. An exact path requires every register update, the return value, the branch decision and the file outcome to match.
+**v2 and v3.** Expanded v2 learned branch outcomes and helper returns; Execution v3 added debugger register traces. Both found the right instructions in every build, but v3 computed only one comparison value correctly, and a rule that simply picks the larger input beat all three models on file outcomes (8/12). This is the result that set up the verifier split: the model recognises missing evidence well and does arithmetic badly.
 
-{{ benchmarkChart(benchmarks.statePaths) }}
+**v4 and v5.** v4 and v5 added register-transition and signed-boundary training with paired inputs. v5 reached 80/136 register values in full listings and cut order-sensitivity from 27/32 to 21/32 paths, but still missed most exact paths. Both abstained on every marked omission, which does not test finding missing evidence unprompted.
 
-From v4 to v5, the exact-path totals hide cases that changed in both directions:
+Full numbers and methods: [state tracking and transfer](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking) · [execution v3](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-v3-on-vulkan) and [transitions v4](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#register-transitions-v4) · [cross-function holdout](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#frozen-cross-function-holdout) · [six-family disassembly benchmark](https://github.com/Axioryx/veyra/blob/main/README.md#frozen-disassembly-benchmark).
 
-- **Original diagnostic:** Single-input paths stayed at **4/16** (3 gained, 3 lost). Paired answers rose from **6/32 to 7/32** (4 gained, 3 lost).
-- **Transfer suite:** Single-input paths rose from **1/16 to 2/16** (2 gained, 1 lost). Paired answers rose from **2/32 to 6/32** (4 gained, none lost).
-
-Reversing input order still changed v5’s answers on **21/32** paths, down from **27/32** for v4. Both abstained on every explicitly marked omission; that does not test whether they can find missing evidence on their own. As a fallback on the 16 intact paths the verifier could not resolve, each recovered 3 outcomes and made wrong claims on 13.
-
-The [original diagnostic](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-tracking) informed v4’s training design. The [transfer suite](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#state-transfer-test) uses different programs but the same caller and task format. Neither establishes general program or malware understanding.
-
-### Better at recognising missing evidence, worse at arithmetic
-
-Does teaching a model to follow register values help it predict what a program does? We compared untuned Qwen3.5-4B with two adapters trained from the same base. Expanded v2 learned from branch outcomes and helper returns. Execution v3 added instruction-by-instruction register values recorded by a debugger.
-
-{{ benchmarkChart(benchmarks.expanded) }}
-
-Both adapters found the right instructions in all six builds. But v3 computed only one comparison value correctly. A rule that simply picked the larger input scored **8/12** on file outcomes, beating all three models.
-
-{{ benchmarkChart(benchmarks.paired) }}
-
-V3 recognised all eight missing-helper cases: it withheld the outcome, comparison value and jump direction while citing the visible branch. Yet it never got both views fully right for the same input.
-
-**Does the model add value beyond static analysis?** Across the 12 main inputs and eight complete inputs from the second experiment, the verifier alone got all 20 fully right. Given the verifier’s intermediate values, v3 got 18 right. It also recovered none of the four paths that stopped the verifier in our separate cross-function test.
-
-[Execution v3 comparison, training settings and limitations ↗](https://github.com/Axioryx/veyra/blob/main/evaluation/BRANCH.md#execution-v3-on-vulkan)
-
-### Following values across functions
-
-Can a model tell which function ran, what it returned and how the caller used that value? We tested 20 inputs on 10 new benign Windows programs. Each input appeared twice: once with the full listing and once with a helper removed. Half the omissions affected the answer.
-
-{{ benchmarkChart(benchmarks.crossFunction) }}
-
-The model saw one static path at a time, including helper returns and arithmetic operands, but not the final answer. We checked four fields against native runs: the first helper’s return, the selected route, that route’s return and the final result.
-
-Getting the final number right did not always mean understanding the path. In three cases, Qwen returned the right number but named the wrong helper. A register the verifier didn’t support stopped analysis of four more cases. We kept them in the [frozen holdout results](https://github.com/Axioryx/veyra/blob/main/evaluation/PROTOCOL.md#frozen-cross-function-holdout).
-
-This measures how an existing model interprets evidence, not a gain from training Veyra.
-
-### Earlier disassembly experiments
-
-The workbench can follow sign-flag jumps after supported comparisons and register self-tests. We reran the second private holdout on the same cases and native reference observations to isolate the change in verifier coverage.
-
-{{ benchmarkChart(benchmarks.signFlag) }}
-
-Total runtime was 278.47 s before and 283.24 s after. Neither run guessed on blocked paths. The verifier supplied better evidence; the model was not retrained.
-
-The [original frozen disassembly benchmark](https://github.com/Axioryx/veyra/blob/main/README.md#frozen-disassembly-benchmark) covered six benign Windows x64 families. Debugger traces and independent file observations supplied the reference. Each input was scored with intact disassembly and again with a helper body withheld.
-
-{{ benchmarkChart(benchmarks.snapshot) }}
-
-Evidence cards helped Qwen reach the right conclusions, but it still made definite claims on two blocked paths. Checked model explanations remain opt-in and never override deterministic findings.
 
 <script defer src="{{ '/veyra-progress.js' | url }}"></script>
 
