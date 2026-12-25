@@ -53,6 +53,49 @@ benchmarks:
       - label: Trace audits
         cases: 20
         scores: [0, 0, 8, 8]
+  curriculumCot:
+    id: curriculum-cot-v8
+    title: "Process supervision · v6 full vs v8"
+    description: The same 400 synthetic tasks. v8 adds a verifier-derived work trace on the hidden-computation categories and is scored on the answer alone, with the trace stripped.
+    series: &cotModels
+      - label: V6 full
+        style: segmented
+      - label: V8 process supervision
+        style: solid
+    metrics:
+      - label: Exact answers · all tasks
+        cases: 400
+        scores: [144, 158]
+      - label: Arithmetic
+        cases: 80
+        scores: [36, 39]
+      - label: Short register traces
+        cases: 80
+        scores: [11, 9]
+      - label: Complete sequences
+        cases: 80
+        scores: [4, 7]
+      - label: Individual register updates · partial credit
+        cases: 864
+        scores: [319, 358]
+  evidenceCot:
+    id: evidence-cot-v8
+    title: "Decisions, calls and audits · v6 full vs v8"
+    description: Standalone branches supply the value to compare. Calls need both helper returns and the caller’s result. Audits ask the model to find a planted error in a proposed trace.
+    series: *cotModels
+    metrics:
+      - label: Standalone branches
+        cases: 60
+        scores: [60, 60]
+      - label: Two helpers and caller
+        cases: 40
+        scores: [3, 4]
+      - label: Missing helper
+        cases: 40
+        scores: [22, 21]
+      - label: Trace audits
+        cases: 20
+        scores: [8, 18]
   expanded:
     id: vulkan-adapter
     title: "Three models · identical disassembly"
@@ -232,6 +275,20 @@ Veyra is a specialised language model under development for semantic program ana
 </nav>
 
 <h2 id="progress">Research progress</h2>
+
+### Veyra v8 · Process supervision lifts auditing, not arithmetic
+
+v8 puts a short, verifier-derived work trace ahead of the answer on the three hidden-computation categories (calls, missing helpers and trace audits), while arithmetic, registers, sequences and branches keep the bare v6 target. Constrained decoding emits the trace first. We score the answer alone on the same frozen 400-task benchmark as v6, strip the work, and add a self-consistency check: does the stated answer follow from the model's own trace?
+
+The gain over v6 full concentrates almost entirely in **trace audits, which rose from 8/20 to 18/20**. Exact answers across all 400 tasks went from 144 to 158. Every other category moved within three cases, which is noise at this size.
+
+{{ benchmarkChart(benchmarks.curriculumCot) }}
+
+{{ benchmarkChart(benchmarks.evidenceCot) }}
+
+On the 100 hidden-computation tasks the stated answer followed from the model's own work in **99 cases**. It never claimed a return where the evidence forced abstention and never abstained when it could answer. At the signed-equality boundary it erred on 3 of 28. Where the model does show work, the remaining errors are in the arithmetic inside the trace, not in the link from work to answer; individual register updates reached just 358 of 864. More reasoning text would only narrate the same wrong sums more faithfully; the arithmetic is the verifier's job, not the model's.
+
+We trained the adapter with QLoRA on Kaggle Tesla T4 GPUs and evaluated locally on Radeon Vulkan. These remain generated exercises, scored once at temperature zero with no variance bars, not compiled Windows binaries or malware. No v8 weights have been released.
 
 ### Veyra v7 · The verifier improved; neither checkpoint passed
 
